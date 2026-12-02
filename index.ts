@@ -11,6 +11,7 @@ import ModuleRoutes from "./Kambaz/Modules/routes";
 import AssignmentRoutes from "./Kambaz/Assignments/routes";
 import EnrollmentRoutes from "./Kambaz/Enrollments/routes";
 import QuizRoutes from "./Kambaz/Quizzes/routes";
+import AttemptRoutes from "./Kambaz/Attempts/routes";
 
 const app = express();
 app.use(
@@ -39,6 +40,7 @@ ModuleRoutes(app, db);
 AssignmentRoutes(app, db);
 EnrollmentRoutes(app, db);
 QuizRoutes(app, db);
+AttemptRoutes(app, db);
 Lab5(app);
 Hello(app);
 app.listen(process.env.PORT || 4000);

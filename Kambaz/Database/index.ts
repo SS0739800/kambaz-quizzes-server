@@ -4,4 +4,5 @@ import assignments from "./assignments.json";
 import users from "./users.json";
 import enrollments from "./enrollments.json";
 import quizzes from "./quizzes.json";
-export default { courses, modules, assignments, users, enrollments, quizzes };
+import attempts from "./attempts.json";
+export default { courses, modules, assignments, users, enrollments, quizzes, attempts };
