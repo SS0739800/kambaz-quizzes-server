@@ -10,9 +10,9 @@ The client (Next.js app) is in a separate repository: https://github.com/SS07398
 
 | Name | Section | GitHub |
 | --- | --- | --- |
-| Ruchira Ravindra Karle | CS 5610 · Section __ | [@ruchirakarle](https://github.com/ruchirakarle) |
-| Ansh Sumeet Sarin | CS 5610 · Section __ | [@anshsarin13](https://github.com/anshsarin13) |
-| Sudaiv Shailesh Shetty | CS 5610 · Section __ | [@SS0739800](https://github.com/SS0739800) |
+| Ruchira Ravindra Karle | CS 5610 · Section 02 | [@ruchirakarle](https://github.com/ruchirakarle) |
+| Ansh Sumeet Sarin | CS 5610 · Section 02 | [@anshsarin13](https://github.com/anshsarin13) |
+| Sudaiv Shailesh Shetty | CS 5610 · Section 02| [@SS0739800](https://github.com/SS0739800) |
 
 ## Links
 
