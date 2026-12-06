@@ -20,8 +20,8 @@ All three of us are in Section 02.
 
 - Server repo: https://github.com/SS0739800/kambaz-quizzes-server
 - Client repo: https://github.com/SS0739800/kambaz-quizzes-client
-- Deployed API (Render): coming soon
-- Live app (Vercel): coming soon
+- Deployed API (Render): https://kambaz-quizzes-server-zxtu.onrender.com (free tier, first request can take about 50 seconds to wake up)
+- Live app (Vercel): https://kambaz-quizzes-client-xi.vercel.app
 
 ## Built with
 
