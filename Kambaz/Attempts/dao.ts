@@ -1,14 +1,14 @@
 import { v4 as uuidv4 } from "uuid";
+import model from "./model";
 
-export default function AttemptsDao(db) {
+export default function AttemptsDao() {
   const findAttemptsForQuiz = (quizId, userId) =>
-    db.attempts.filter((attempt) => attempt.quiz === quizId && attempt.user === userId);
+    model.find({ quiz: quizId, user: userId }).sort({ attempt: 1 });
 
-  const createAttempt = (attempt) => {
-    const created = { ...attempt, _id: uuidv4(), submittedAt: new Date().toISOString() };
-    db.attempts = [...db.attempts, created];
-    return created;
-  };
+  const createAttempt = (attempt) =>
+    model.create({ ...attempt, _id: uuidv4(), submittedAt: new Date() });
 
-  return { findAttemptsForQuiz, createAttempt };
+  const deleteAttemptsForQuiz = (quizId) => model.deleteMany({ quiz: quizId });
+
+  return { findAttemptsForQuiz, createAttempt, deleteAttemptsForQuiz };
 }
