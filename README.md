@@ -1,80 +1,91 @@
-# Kambaz Quizzes Server
+# Kambaz Quizzes – Server
 
-**CS 5610 · Web Development · Fall 2026 · Final Project**
+CS 5610 Web Development · Fall 2026 · Section 02 · Final Project
 
-This is the Node.js and Express server for **Kambaz Quizzes**, which adds a Quizzes section to Kambaz, the course's learning management system. The server handles sign-in and sessions, and provides the API for users, courses, modules, assignments, enrollments, and quizzes.
+This is the backend for our Kambaz Quizzes project. It's the Node/Express server from the labs, extended for the final with quizzes and quiz attempts. It handles sign-in and sessions, and has the API for users, courses, modules, assignments, enrollments, quizzes, and attempts. Everything is stored in MongoDB Atlas.
 
-The client (Next.js app) is in a separate repository: https://github.com/SS0739800/kambaz-quizzes-client
+The frontend lives in its own repo: [kambaz-quizzes-client](https://github.com/SS0739800/kambaz-quizzes-client)
 
 ## Team
 
-| Name | Section | GitHub |
+All three of us are in Section 02.
+
+| Name | GitHub | What they worked on |
 | --- | --- | --- |
-| Ruchira Ravindra Karle | CS 5610 · Section 02 | [@ruchirakarle](https://github.com/ruchirakarle) |
-| Ansh Sumeet Sarin | CS 5610 · Section 02 | [@anshsarin13](https://github.com/anshsarin13) |
-| Sudaiv Shailesh Shetty | CS 5610 · Section 02| [@SS0739800](https://github.com/SS0739800) |
+| Ruchira Ravindra Karle | [@ruchirakarle](https://github.com/ruchirakarle) | Quiz routes and DAO |
+| Ansh Sumeet Sarin | [@anshsarin13](https://github.com/anshsarin13) | Question editors (client side) |
+| Sudaiv Shailesh Shetty | [@SS0739800](https://github.com/SS0739800) | Server setup, MongoDB, attempt routes, grading |
 
 ## Links
 
-- **Server repository:** https://github.com/SS0739800/kambaz-quizzes-server
-- **Client repository:** https://github.com/SS0739800/kambaz-quizzes-client
-- **Deployed API (Render):** _add after deployment_
-- **Live app (Vercel):** _add after deployment_
+- Server repo: https://github.com/SS0739800/kambaz-quizzes-server
+- Client repo: https://github.com/SS0739800/kambaz-quizzes-client
+- Deployed API (Render): coming soon
+- Live app (Vercel): coming soon
 
-## Tech stack
+## Built with
 
 - Node.js and Express 5
-- TypeScript, run with `tsx` (and `nodemon` for development)
-- `express-session` for sign-in sessions
-- `cors` so the client can call the server
-- `dotenv` for environment variables
-- `uuid` for creating ids
-- Data storage: in memory for now; MongoDB to be added
+- TypeScript, run with tsx (nodemon restarts it while developing)
+- MongoDB Atlas with Mongoose
+- express-session for keeping users signed in
+- cors so the client can talk to the server
+- dotenv for the `.env` settings
+- uuid for ids
 
-## Project structure
+## Where things are
 
 ```
-index.ts                  Starts the server, sets up CORS and sessions, registers all routes
-Hello.ts                  Test route
-Lab5/                     Lab 5 exercises
+index.ts            sets up CORS, sessions, and the routes, then starts the server
+Hello.ts            simple test route
+Lab5/               Lab 5 exercises
 Kambaz/
-  Database/
-    index.ts              In-memory data (loads the JSON files below)
-    users.json
-    courses.json
-    modules.json
-    assignments.json
-    enrollments.json
-    quizzes.json          Quizzes (starts empty)
-  Users/                  Sign up, sign in, profile, sign out
-  Courses/                Courses
-  Modules/                Modules
-  Assignments/            Assignments
-  Enrollments/            Enrolling and unenrolling in courses
+  Users/            sign up, sign in, profile, sign out
+  Courses/          courses
+  Modules/          modules
+  Assignments/      assignments
+  Enrollments/      enrolling and unenrolling
   Quizzes/
-    dao.ts                Quiz data functions
-    routes.ts             Quiz API routes
+    dao.ts          quiz database calls
+    routes.ts       quiz endpoints
+  Attempts/
+    dao.ts          attempt database calls
+    routes.ts       attempt endpoints
+    grade.ts        grades a set of answers against a quiz
 ```
 
-Each feature folder has a `dao.ts` (reads and changes the data) and a `routes.ts` (the HTTP routes). Every `routes.ts` is registered in `index.ts`.
+Every feature folder follows the same pattern from the labs: `dao.ts` talks to MongoDB, `routes.ts` defines the endpoints, and each `routes.ts` gets registered in `index.ts`.
 
-## Quiz API routes
+## Quiz endpoints
 
-| Method | URL | Description | Who can use it |
+| Method | Route | What it does | Who |
 | --- | --- | --- | --- |
-| GET | `/api/courses/:courseId/quizzes` | List a course's quizzes (students get published ones only) | Everyone |
-| POST | `/api/courses/:courseId/quizzes` | Create a quiz with default settings | Faculty |
-| GET | `/api/quizzes/:quizId` | Get one quiz with its questions | Everyone |
-| PUT | `/api/quizzes/:quizId` | Update a quiz's settings, questions, or published status | Faculty |
-| DELETE | `/api/quizzes/:quizId` | Delete a quiz | Faculty |
+| GET | `/api/courses/:courseId/quizzes` | quizzes for a course (students only get published ones) | everyone |
+| POST | `/api/courses/:courseId/quizzes` | new quiz with default settings | faculty |
+| GET | `/api/quizzes/:quizId` | one quiz with its questions | everyone |
+| PUT | `/api/quizzes/:quizId` | save settings, questions, or published status | faculty |
+| DELETE | `/api/quizzes/:quizId` | delete a quiz | faculty |
 
-Faculty-only routes check the signed-in user's role from the session and return `403` for anyone else.
+The faculty-only routes check the role of whoever is signed in and send back a 403 for anyone else.
 
-### Attempt routes
+## Attempt endpoints
 
-_To be added: routes for submitting quiz answers, grading, and getting a student's latest attempt._
+| Method | Route | What it does | Who |
+| --- | --- | --- | --- |
+| GET | `/api/quizzes/:quizId/attempts` | your attempts for a quiz, oldest first, so the last one is your latest | signed in |
+| POST | `/api/quizzes/:quizId/attempts` | submit answers to be graded and saved | signed in |
+| POST | `/api/quizzes/:quizId/preview` | grade a faculty preview without saving it | faculty |
 
-## A quiz looks like this
+A few rules the submit route enforces:
+
+- If the quiz has an access code and you send the wrong one, you get a 403 with "Wrong access code".
+- You get one attempt, or the number in How Many Attempts if Multiple Attempts is on. After that you get a 403 with "No attempts left for this quiz".
+- Each attempt is saved with the quiz, course, student, and attempt number, so every student's answers are stored separately.
+- For fill in the blank, capital letters and extra spaces don't count against you.
+
+## What a quiz looks like
+
+This is roughly what comes back from `GET /api/quizzes/:quizId`:
 
 ```json
 {
@@ -101,9 +112,11 @@ _To be added: routes for submitting quiz answers, grading, and getting a student
 }
 ```
 
-## Running locally
+The description and question text are HTML because they come from the rich text editor on the client.
 
-You need Node.js and npm.
+## Running it locally
+
+You'll need Node.js.
 
 ```bash
 git clone https://github.com/SS0739800/kambaz-quizzes-server.git
@@ -111,40 +124,42 @@ cd kambaz-quizzes-server
 npm install
 ```
 
-Create a `.env` file in this folder:
+Make a `.env` file in this folder:
 
 ```
 SERVER_ENV=development
 CLIENT_URL=http://localhost:3000
 SERVER_URL=http://localhost:4000
-SESSION_SECRET=<any secret phrase>
+SESSION_SECRET=pick-any-secret
+DATABASE_CONNECTION_STRING=<ask the team for this>
 ```
 
-Start the server:
+Then:
 
 ```bash
 npm run dev
 ```
 
-It runs at http://localhost:4000. Opening that address in a browser shows a welcome message, which means it is working. Then start the client (see the client README) and open http://localhost:3000.
+It runs on http://localhost:4000. Opening that in a browser should show a welcome message. After that, start the client (see its README) and go to http://localhost:3000.
 
-### Environment variables
+Our shared database already has the starter data loaded, so you don't need to run a seed.
 
-| Variable | What it does |
+### What the .env settings do
+
+| Setting | What it's for |
 | --- | --- |
-| `SERVER_ENV` | `development` locally. Any other value turns on secure cookies for deployment. |
-| `CLIENT_URL` | The client's address, allowed by CORS. Must match exactly, with no slash at the end. |
-| `SERVER_URL` | The server's own address. |
-| `SESSION_SECRET` | Secret used to sign session cookies. |
-| `PORT` | Optional. The port to run on (default 4000). Render sets this automatically. |
+| `SERVER_ENV` | `development` when running locally. Anything else turns on the secure cookie settings we need once it's deployed. |
+| `CLIENT_URL` | the client's address, which CORS allows. It has to match exactly, with no slash at the end. |
+| `SERVER_URL` | the server's own address |
+| `SESSION_SECRET` | used to sign the session cookies |
+| `DATABASE_CONNECTION_STRING` | the MongoDB Atlas connection string. Keep it on one line and never commit it. |
+| `PORT` | optional, defaults to 4000. Render sets this for you. |
 
-## Troubleshooting
+### If something goes wrong
 
-- **`EADDRINUSE: address already in use :::4000`:** another copy of the server is already running. Stop it with Ctrl + C in its terminal. On Windows you can also run `netstat -ano | findstr :4000`, then `taskkill /PID <number> /F`. If it keeps coming back, another terminal is still running `nodemon`; stop all of them with `taskkill /IM node.exe /F`.
-- **`Cannot GET /api/...`:** the route isn't registered, or an old server is answering. Check the route is added in `index.ts` and restart the server.
-- **Sign-in works locally but not when deployed:** check that `CLIENT_URL` on Render matches the Vercel address exactly and that `SERVER_ENV` is not `development`.
+These are the problems we actually hit:
 
-## Notes
-
-- Data is kept in memory, so anything created (including quizzes) resets when the server restarts. When MongoDB is added, only the `dao.ts` files need to change.
-- Never commit the `.env` file.
+- **`EADDRINUSE: address already in use :::4000`**: another copy of the server is still running, usually in an old terminal. On Windows, `netstat -ano | findstr :4000` shows the process ID, and `taskkill /PID <id> /F` stops it. If it keeps coming back, an old nodemon is restarting it; `taskkill /IM node.exe /F` stops every Node process (you'll need to restart the client too).
+- **`Cannot GET /api/...`**: either the route isn't registered in `index.ts`, or an old copy of the server is the one answering. Check `index.ts`, then restart.
+- **Can't connect to MongoDB**: the connection string probably got cut off or split across lines.
+- **Sign-in works locally but not on the deployed site**: check that `CLIENT_URL` on Render matches the Vercel address exactly, and that `SERVER_ENV` isn't set to `development` there.
